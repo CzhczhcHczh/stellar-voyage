@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>星海漫游 · 离线回归测试</title>
+    <style>
+      body {
+        background: #070f1c;
+        color: #deebfa;
+        margin: 6vh auto;
+        padding: 0 20px;
+        max-width: 820px;
+        font:
+          16px/1.8 system-ui,
+          sans-serif;
+      }
+      a,
+      h2 {
+        color: #94ebe6;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      #stage {
+        position: absolute;
+        left: -2000px;
+        width: 1440px;
+        height: 810px;
+      }
+      #sample {
+        width: 150px;
+        float: right;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+    </style>
+    <base href="../" />
+    <script src="js/data.js"></script>
+    <script src="js/planets.js"></script>
+    <script src="js/scene.js"></script>
+  </head>
+  <body>
+    <a href="index.html">← 返回星图</a>
+    <h1>离线回归测试</h1>
+    <canvas id="sample" width="320" height="320"></canvas>
+    <canvas id="stage"></canvas>
+    <h2 id="result" role="status">正在加载球面贴图…</h2>
+    <ol id="log"></ol>
+    <p>刷新可重新测试。不同浏览器的采样和抗锯齿方式可能影响变化像素数。</p>
+    <script>
+      'use strict';
+      const result = document.getElementById('result');
+      function check(pass, text) {
+        if (!pass) throw Error(text);
+        const li = document.createElement('li');
+        li.textContent = text;
+        document.getElementById('log').append(li);
+      }
+      function testPixels() {
+        const ctx = document.getElementById('sample').getContext('2d', { willReadFrequently: true });
+        function read(id, angle) {
+          ctx.clearRect(0, 0, 320, 320);
+          Planets.draw(ctx, id, 160, 160, 128, angle);
+          return new Uint32Array(ctx.getImageData(0, 0, 320, 320).data.buffer);
+        }
+        const count = (a, b) => a.reduce((sum, pixel, i) => sum + Number(pixel !== b[i]), 0);
+        for (const id of ['earth', 'moon']) {
+          const start = read(id, 0);
+          const quarter = count(start, read(id, Math.PI / 2));
+          const full = count(start, read(id, Math.PI * 2));
+          check(
+            quarter > 10000 && full === 0,
+            Atlas.objects[id].name +
+              '转过 90° 后变化 ' +
+              quarter +
+              ' 像素，转满 360° 后变化 ' +
+              full +
+              ' 像素。'
+          );
+        }
+      }
+      function testMotion() {
+        const state = {
+          level: 3,
+          locked: true,
+          time: 0,
+          experiment: true,
+          hover: null,
+          fixed: Math.PI - 0.4,
+        };
+        const scene = createScene(document.getElementById('stage'), state);
+        const original = window.Planets;
+        const angles = {};
+        // 在实际场景调用绘制接口时取样，同一轨道分别用两种自转状态运行。
+        window.Planets = {
+          ...original,
+          draw(ctx, id, x, y, r, angle) {
+            angles[id] = angle;
+          },
+        };
+        try {
+          const track = [];
+          let initial,
+            sampleCount = 0;
+          const close = (a, b) => Math.abs(a - b) < 1e-6;
+          for (const locked of [true, false]) {
+            state.locked = locked;
+            for (const t of [0, 8, 16, 24, 32]) {
+              state.time = t;
+              const points = scene.tick(null, 0);
+              const m = points.find((p) => p.id === 'moon'),
+                earth = points.find((p) => p.id === 'earth');
+              if (locked) track.push(m);
+              if (t === 0 && locked) initial = angles.moon;
+              const sample = track[t / 8];
+              if (
+                !close(angles.earth, (t / 9) * 2 * Math.PI) ||
+                !close(angles.moon - initial, locked ? (t / 32) * 2 * Math.PI : 0)
+              )
+                throw Error('自转角度异常，模拟秒数 ' + t);
+              if (
+                !close(sample.x, m.x) ||
+                !close(sample.y, m.y) ||
+                scene.hit(m.x, m.y) !== 'moon' ||
+                scene.hit(earth.x, earth.y) !== 'earth'
+              )
+                throw Error('轨迹或点击定位异常，模拟秒数 ' + t);
+              sampleCount++;
+            }
+          }
+          check(
+            close(track[0].x, track[4].x) &&
+              close(track[0].y, track[4].y) &&
+              Math.hypot(track[0].x - track[2].x, track[0].y - track[2].y) > 200,
+            '月球在 32 个模拟秒后回到起点，半周时位于轨道另一侧。'
+          );
+          check(
+            sampleCount === 10,
+            '每隔 8 秒取样，两种模式的轨迹相同。同步模式自转 360°，停止自转模式保持角度不变。'
+          );
+          for (const [level, id] of ['milky', 'solar', 'earth'].entries()) {
+            state.level = level;
+            state.time = 0;
+            scene.reset();
+            scene.pan(56, -18);
+            scene.zoom(1.14);
+            const p = scene.tick(null, 0).find((o) => o.id === id);
+            check(
+              scene.hit(p.x, p.y) === id,
+              '平移并缩放到 114% 后，可命中' + Atlas.objects[id].name + '。'
+            );
+          }
+        } finally {
+          window.Planets = original;
+        }
+      }
+      async function run() {
+        if (!(await Planets.ready)) throw Error('无法解码贴图，请检查完整项目目录。');
+        testPixels();
+        testMotion();
+        result.textContent = '全部通过';
+        result.dataset.status = 'ok';
+      }
+      run().catch((error) => {
+        result.textContent = '未通过 · ' + error.message;
+        result.dataset.status = 'error';
+        result.style.color = '#ff967e';
+      });
+    </script>
+  </body>
+</html>

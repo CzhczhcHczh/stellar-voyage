@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#040915" />
+    <title>星海漫游 · Stellar Voyage</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="preload" as="image" href="assets/space/milky-way.png" />
+    <script defer src="js/data.js"></script>
+    <script defer src="js/planets.js"></script>
+    <script defer src="js/scene.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <main id="universe" data-stage="0">
+      <div class="sky" aria-hidden="true"></div>
+      <canvas
+        id="space"
+        aria-label="动态星图。可用顶部导航进入不同尺度，也可以打开天体图鉴阅读详情。"
+      ></canvas>
+      <div class="shade" aria-hidden="true"></div>
+      <div id="markers" aria-label="星图上的天体"></div>
+      <header>
+        <button id="brand" title="返回宇宙全景">
+          <img src="assets/mark.svg" alt="" width="46" height="46" /><span
+            >星海漫游<small>STELLAR VOYAGE</small></span
+          >
+        </button>
+        <nav id="route" aria-label="漫游路径"></nav>
+        <div class="tools">
+          <button class="tool" id="atlas" aria-label="天体图鉴">
+            <i data-icon="book"></i><span>天体图鉴</span>
+          </button>
+          <span class="divider"></span>
+          <button class="icon" id="sound" title="开启环境音乐" aria-pressed="false">
+            <i data-icon="muted"></i>
+          </button>
+          <button class="icon" id="full" title="进入全屏"><i data-icon="expand"></i></button>
+        </div>
+      </header>
+      <section class="intro" aria-live="polite">
+        <div class="eyebrow">
+          <span id="number">01</span><b></b><span id="english">UNIVERSE</span>
+        </div>
+        <h1 id="title">宇宙全景</h1>
+        <p id="caption"></p>
+        <button class="primary" id="next"><span>进入银河系</span><i data-icon="arrow"></i></button>
+        <button class="primary" hidden id="experiment" aria-pressed="false">
+          <i data-icon="lab"></i><span>潮汐锁定实验</span>
+        </button>
+        <div id="modes" hidden>
+          <button id="syncSpin" aria-pressed="true">同步自转</button>
+          <button id="stopSpin" aria-pressed="false">停止自转</button>
+        </div>
+      </section>
+      <div class="reading" id="reading">
+        <div class="ruler"></div>
+        <span></span>
+      </div>
+      <footer>
+        <div class="dock playback" aria-label="演示速度">
+          <button class="icon" id="play" title="暂停运动（空格）"><i data-icon="pause"></i></button>
+          <span class="divider"></span>
+          <button data-speed="0.5">0.5×</button>
+          <button data-speed="1" aria-pressed="true">1×</button>
+          <button data-speed="2">2×</button>
+          <button data-speed="5">5×</button>
+        </div>
+        <button class="hint" id="help" title="操作指南">
+          <i data-icon="mouse"></i><span>滚轮缩放</span><b></b><i data-icon="move"></i
+          ><span>拖动视野</span><i data-icon="help"></i>
+        </button>
+        <div class="dock zoom">
+          <button class="icon" id="minus" title="缩小"><i data-icon="minus"></i></button>
+          <output id="zoom">100%</output>
+          <button class="icon" id="plus" title="放大"><i data-icon="plus"></i></button>
+          <span class="divider"></span>
+          <button class="icon" id="reset" title="视野复位（R）"><i data-icon="target"></i></button>
+        </div>
+      </footer>
+      <div class="notice" role="status" id="notice"></div>
+    </main>
+    <dialog id="drawer" aria-labelledby="panelTitle">
+      <div class="panelTop">
+        <button type="button" class="icon" id="back" title="返回图鉴">
+          <i data-icon="left"></i>
+        </button>
+        <h2 id="panelTitle">天体图鉴</h2>
+        <button type="button" class="icon" id="close" title="关闭"><i data-icon="close"></i></button>
+      </div>
+      <div id="pages" class="scroll">
+        <section id="library" hidden>
+          <div id="filters">
+            <button data-filter="all" aria-pressed="true">全部</button>
+            <button data-filter="star">已收藏</button>
+            <button data-filter="note">有笔记</button>
+          </div>
+          <div id="list"></div>
+        </section>
+        <section id="detail" hidden>
+          <canvas id="portrait" width="700" height="340" aria-hidden="true"></canvas>
+          <div class="profile">
+            <div>
+              <h3 id="bodyName"></h3>
+              <small id="latin"></small>
+            </div>
+            <button id="star" title="收藏天体"><i data-icon="star"></i><span>收藏</span></button>
+          </div>
+          <p id="bio"></p>
+          <dl id="spec"></dl>
+          <form id="notes">
+            <label for="note">观测笔记 <span id="limit"></span></label>
+            <textarea
+              rows="3"
+              id="note"
+              placeholder="记下你刚刚发现的细节…"
+              maxlength="120"
+            ></textarea>
+            <div>
+              <span id="saved" role="status"></span><button id="save" type="submit">保存笔记</button>
+            </div>
+          </form>
+        </section>
+        <section id="guide" hidden>
+          <h3>从星系到月面</h3>
+          <p>
+            点击带有青色指引的目标，依次进入银河系、太阳系和地月系。点击其他天体可阅读介绍。顶部路径可以随时跳转。
+          </p>
+          <dl>
+            <div>
+              <dt>移动视野</dt>
+              <dd>按住拖动或单指滑动</dd>
+            </div>
+            <div>
+              <dt>缩放画面</dt>
+              <dd>滚轮、双指或 − / +</dd>
+            </div>
+            <div>
+              <dt>视野复位</dt>
+              <dd>R</dd>
+            </div>
+            <div>
+              <dt>暂停或继续</dt>
+              <dd>空格</dd>
+            </div>
+            <div>
+              <dt>切换尺度</dt>
+              <dd>← / → 或数字 1 至 4</dd>
+            </div>
+            <div>
+              <dt>返回上一级</dt>
+              <dd>Esc</dd>
+            </div>
+          </dl>
+          <h3>为什么总看到月球的同一面？</h3>
+          <p>
+            进入地月系，开启潮汐锁定实验。青色箭头代表月球正面的方向。试着停掉月球自转，再切回同步自转，对比箭头和地球的相对位置。
+          </p>
+          <h3>关于这张星图</h3>
+          <p>
+            星系画面为艺术想象。天体大小、距离、轨道与时间经过压缩，倍速只改变演示节奏。图鉴数据参考
+            NASA Science，球面贴图来自 Solar System Scope，采用 CC BY 4.0 许可。
+          </p>
+          <p>
+            收藏和笔记保存在当前浏览器中。清除站点数据、切换浏览器或移动离线文件可能导致记录无法读取。
+          </p>
+        </section>
+      </div>
+    </dialog>
+    <audio id="bgm" loop preload="none" src="assets/space/voyage.mp3"></audio>
+    <noscript>请开启 JavaScript 后重新打开星图。</noscript>
+  </body>
+</html>
