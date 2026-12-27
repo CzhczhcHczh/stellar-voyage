@@ -439,14 +439,6 @@ footer {
   color: #e2eaf7;
   display: block;
 }
-.mark.major.flip .tag {
-  left: auto;
-  right: 45px;
-}
-.mark.major.flip .tag::before {
-  left: 100%;
-  transform: rotate(36deg);
-}
 .mark .tag {
   display: flex;
   align-items: center;
@@ -497,100 +489,6 @@ footer {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
   border-radius: 6px;
-}
-.mark.major .tag {
-  left: 52px;
-  top: -113px;
-  transform: none;
-  font-size: 17px;
-  font-weight: 550;
-  letter-spacing: 2px;
-  border: 1px solid #9efaff91;
-  border-radius: 12px 12px 12px 0;
-  background: #051626d9;
-  backdrop-filter: blur(10px);
-  padding: 10px 12px 10px 16px;
-  box-shadow: 0 5px 25px #00132333;
-}
-.mark.major .tag::before {
-  content: '';
-  display: block;
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 70px;
-  transform-origin: left;
-  transform: rotate(137deg);
-  height: 1px;
-  background: #a4fffc;
-  box-shadow: 0 0 3px #073558;
-}
-.mark.major.flip .tag {
-  right: 52px;
-  border-radius: 12px 12px 0 12px;
-}
-.mark.major.flip .tag::before {
-  transform: rotate(43deg);
-}
-.mark.major .tag small {
-  font-size: 9px;
-}
-.mark[data-id='core'] .tag {
-  background: #071622ca;
-  border-radius: 18px;
-  padding: 4px 12px;
-}
-.mark.major .pin {
-  display: block;
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: white;
-  box-shadow:
-    0 0 6px 3px #86ffff,
-    0 0 28px 8px #00c1ff88;
-  top: -6px;
-  left: -6px;
-}
-.mark.major .pin::after,
-.mark.major .pin::before {
-  content: '';
-  position: absolute;
-  inset: -11px;
-  border: 1px solid #acfffee6;
-  border-radius: 50%;
-  box-shadow:
-    0 0 10px #004c7160,
-    inset 0 0 7px #004a7766;
-}
-.mark.major .pin::after {
-  inset: -19px;
-  border-color: #acfffe99;
-  animation: ripple 3.6s ease-in-out infinite;
-}
-.mark.minor .tag {
-  font-size: 13px;
-  color: inherit;
-  opacity: 0.92;
-}
-.mark.minor .tag::before {
-  display: block;
-  content: '';
-  height: 5px;
-  width: 5px;
-  background: currentColor;
-  border-radius: 50%;
-}
-.mark.goal:not(.major) .tag {
-  border: 1px solid #8ef9f67d;
-  border-radius: 20px;
-  padding: 4px 10px;
-  background: #082635df;
-  gap: 1px;
-}
-.mark.goal:not(.major) .tag i {
-  width: 15px;
 }
 @keyframes ripple {
   50% {
@@ -953,19 +851,6 @@ dd {
   .mark.minor .tag {
     font-size: 12px;
   }
-  .mark.major .tag {
-    left: 27px;
-    top: -80px;
-    font-size: 15px;
-    padding: 8px 9px;
-  }
-  .mark.major.flip .tag {
-    right: 27px;
-  }
-  .mark.major .tag::before {
-    width: 37px;
-    transform: rotate(140deg);
-  }
   footer {
     bottom: max(3vh, env(safe-area-inset-bottom));
   }
@@ -1097,4 +982,926 @@ dd {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* 分支探索。时间和视野操作不随天体层级变化。 */
+.shade {
+  background:
+    linear-gradient(90deg, #020813e8 0%, #030a17b5 20%, transparent 42%),
+    linear-gradient(0deg, #020917e6, transparent 21%, transparent 83%, #030816cf);
+}
+#universe nav {
+  left: 47%;
+}
+#route b {
+  margin: 0 6px;
+  width: clamp(13px, 1.5vw, 40px);
+}
+#route button {
+  font-size: 14px;
+  gap: 9px;
+}
+#holes {
+  color: #ffcc98;
+  margin-right: 8px;
+}
+#holes i {
+  height: 24px;
+  width: 24px;
+}
+#holes:hover {
+  color: #ffe5bb;
+}
+.trail {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: absolute;
+  top: 13%;
+  left: var(--edge);
+  max-width: 85%;
+  color: #91aec9;
+  font-size: 12px;
+}
+#up {
+  background: #06132199;
+  border: var(--border);
+  border-radius: 30px;
+  padding: 7px 14px;
+  color: #dbe6f2;
+  letter-spacing: 0.4px;
+}
+#up:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#up i {
+  width: 16px;
+  height: 16px;
+}
+.intro {
+  left: max(4.5vw, var(--edge));
+  width: min(28vw, 465px);
+  top: 50.5%;
+}
+.intro h1 {
+  font-size: clamp(36px, 4.45vw, 80px);
+  letter-spacing: 0.055em;
+  margin: 13px 0 16px;
+}
+.intro h1.medium {
+  font-size: clamp(28px, 3vw, 60px);
+}
+.intro h1.long {
+  font-size: clamp(25px, 2.66vw, 45px);
+  overflow-wrap: anywhere;
+  letter-spacing: 0.018em;
+}
+.objectView .intro h1 {
+  font-size: clamp(29px, 3.1vw, 56px);
+  letter-spacing: 0.035em;
+}
+.objectView .intro h1.medium {
+  font-size: clamp(24px, 2.76vw, 50px);
+}
+.objectView .intro h1.long {
+  font-size: clamp(22px, 2.16vw, 43px);
+}
+.eyebrow {
+  font-size: 11px;
+  gap: 11px;
+  letter-spacing: 2.6px;
+}
+.objectView .eyebrow {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.objectView .eyebrow b {
+  width: 24px;
+}
+.objectView #number {
+  font-size: 13px;
+  letter-spacing: 1.4px;
+}
+.objectView #english {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+#caption {
+  font-size: clamp(14px, 1.18vw, 20px);
+  letter-spacing: 0.05em;
+}
+.objectView #caption,
+.tourView #caption {
+  font-size: clamp(14px, 1.06vw, 18px);
+  letter-spacing: 0.028em;
+  line-height: 1.93;
+  width: 92%;
+}
+#quickFact {
+  font-size: 13px;
+  margin-top: 17px;
+  color: #95e7ec;
+  letter-spacing: 0.6px;
+}
+.primary {
+  margin-top: clamp(18px, 3.1vh, 38px);
+  font-size: 14px;
+  height: 45px;
+  gap: 16px;
+  letter-spacing: 0.8px;
+  padding: 0 21px;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 13px;
+  margin-top: 22px;
+  color: #c7d9ee;
+}
+.links i {
+  width: 17px;
+  height: 17px;
+}
+.links button {
+  gap: 7px;
+}
+.links button:hover {
+  color: var(--accent);
+}
+.experiment .links {
+  display: none;
+}
+.mark .tag {
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  background: #061220a3;
+  line-height: 1.4;
+  min-height: 25px;
+  text-align: center;
+}
+.mark .tag i {
+  width: 13px;
+  height: 13px;
+  color: #a9d5e7;
+}
+.mark small {
+  letter-spacing: 1.2px;
+  text-transform: none;
+  font-size: 11px;
+  color: #d7ebff;
+  margin-top: 2px;
+}
+.mark.priority .tag,
+.mark.active .tag,
+.mark:hover .tag {
+  background: #08202dee;
+  box-shadow: inset 0 0 0 1px #80ecea9c;
+  color: var(--accent);
+}
+.mark.active {
+  z-index: 3;
+}
+.mark.beacon .tag {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  padding: 6px 10px;
+  background: #040d1cc9;
+}
+.mark.beacon.priority .tag {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 8px 14px;
+  letter-spacing: 1.1px;
+  background: #081d2cec;
+}
+.mark.beacon .pin {
+  display: block;
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fefffb;
+  box-shadow:
+    0 0 7px #deefff,
+    0 0 15px 4px #1daaff9c;
+}
+.mark.beacon .pin::before,
+.mark.beacon.priority .pin::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+}
+.mark.beacon.priority .pin::before {
+  box-shadow:
+    inset 0 0 6px #2cd3da,
+    0 0 15px #58ffff;
+  background: #6cfcff4f;
+}
+.mark.beacon.priority .pin::after {
+  inset: -14px;
+  border-color: #94f7f9;
+  animation: ripple 3s ease-in-out infinite;
+}
+.mark.exotic .pin {
+  background: transparent;
+  box-shadow: none;
+}
+.mark.exotic .pin::before {
+  inset: -14px;
+  border-color: #ffc78e9a;
+}
+.mark.exotic .tag {
+  color: #ffd0a5;
+  background: #160e0ad9;
+}
+.tourView .mark .tag {
+  background: #050c18aa;
+  font-size: 15px;
+}
+[data-stage='holes'] .mark small {
+  color: #ffc68e;
+}
+[data-stage='holes'] .mark .tag {
+  background: #090b16c9;
+}
+[data-stage='solar'] .tag,
+[data-stage='trappist'] .tag {
+  font-size: 13px;
+  padding: 2px 6px;
+}
+[data-stage='solar'] .mark:not(.priority) i,
+[data-stage='trappist'] .mark i {
+  display: none;
+}
+#query,
+#category {
+  font: inherit;
+  background: #111f31;
+  color: #e3efff;
+  border: var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+#query {
+  width: 100%;
+  outline-color: var(--accent);
+}
+.indexBar,
+.detailButtons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+#matches {
+  font-size: 13px;
+  color: #b7cadf;
+}
+#category {
+  min-width: 55%;
+}
+.detailButtons {
+  margin: 0 0 22px;
+}
+#source {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+}
+#source:hover {
+  text-decoration: underline;
+}
+#visit {
+  padding: 8px 14px;
+  background: #8febf020;
+  border: 1px solid #95f5f161;
+  color: var(--accent);
+  border-radius: 30px;
+}
+#visit i {
+  width: 16px;
+  height: 16px;
+}
+.entry {
+  white-space: normal;
+}
+.entry small {
+  font-size: 11px;
+  letter-spacing: 0.65px;
+}
+#choices h3 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+#choices .entry + h3 {
+  margin-top: 24px;
+}
+@media (max-width: 1170px) {
+  #route b {
+    width: 13px;
+    margin: 0 2px;
+  }
+  #route button {
+    font-size: 13px;
+    gap: 7px;
+    padding: 0 6px;
+  }
+  #holes span,
+  #atlas span,
+  .tools .divider {
+    display: none;
+  }
+  #universe nav {
+    left: 50%;
+  }
+  #caption,
+  .objectView #caption,
+  .tourView #caption {
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  .links {
+    gap: 11px;
+    font-size: 12px;
+  }
+  .intro {
+    left: 3.5vw;
+  }
+}
+@media (max-width: 920px) {
+  #route b {
+    width: 6px;
+  }
+  #route button {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  #brand span {
+    font-size: 16px;
+  }
+  #holes {
+    margin: 0;
+  }
+  #caption,
+  .objectView #caption,
+  .tourView #caption {
+    font-size: 12px;
+  }
+  .eyebrow {
+    letter-spacing: 1.5px;
+  }
+  .links {
+    gap: 7px;
+  }
+  .links button {
+    gap: 4px;
+  }
+  .links i {
+    width: 14px;
+    height: 14px;
+  }
+  .primary {
+    padding: 0 14px;
+    gap: 7px;
+    font-size: 13px;
+    height: 40px;
+  }
+  .mark .tag,
+  .mark.beacon .tag,
+  .tourView .mark .tag {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+  .mark.beacon.priority .tag {
+    font-size: 13px;
+  }
+  .mark small {
+    font-size: 10px;
+    letter-spacing: 0.35px;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 740px) and (min-height: 510px) {
+  .shade {
+    background: linear-gradient(#020815cf, transparent 24%, transparent 57%, #030914de 75%, #030913);
+  }
+  #route {
+    top: 43px;
+  }
+  #route b {
+    width: 3.4vw;
+    margin: 0;
+  }
+  #route button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #route button::before {
+    width: 4px;
+    height: 4px;
+  }
+  .intro {
+    top: auto;
+    left: var(--edge);
+    width: auto;
+    bottom: calc(9vh + 12px);
+    max-height: 28vh;
+  }
+  .intro h1,
+  .objectView .intro h1 {
+    font-size: clamp(26px, 6vw, 46px);
+    margin: 4px 0 8px;
+    max-width: 60%;
+  }
+  .intro h1.medium,
+  .objectView .intro h1.medium {
+    font-size: clamp(21px, 5vw, 36px);
+  }
+  .intro h1.long,
+  .objectView .intro h1.long {
+    font-size: clamp(17px, 4.5vw, 30px);
+    letter-spacing: 0;
+    max-width: 58%;
+  }
+  .primary {
+    top: 12px;
+    right: 0;
+    margin: 0;
+    height: 36px;
+    font-size: 12px;
+    padding: 0 12px;
+  }
+  .links {
+    margin-top: 8px;
+    gap: 22px;
+  }
+  #caption,
+  .tourView #caption,
+  .objectView #caption {
+    font-size: 13px;
+    width: 100%;
+    line-height: 1.6;
+  }
+  .objectView #caption {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #quickFact,
+  .objectView #english,
+  .objectView .eyebrow b {
+    display: none;
+  }
+  .eyebrow,
+  .objectView #number {
+    font-size: 10px;
+  }
+  .trail {
+    top: calc(84px + 2vh);
+    font-size: 11px;
+    z-index: 1;
+  }
+  #up {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  #up i {
+    width: 14px;
+  }
+  #crumb {
+    display: none;
+  }
+  .mark.beacon .tag,
+  .mark.beacon.priority .tag,
+  .mark .tag,
+  .tourView .mark .tag,
+  [data-stage='solar'] .tag,
+  [data-stage='trappist'] .tag {
+    font-size: 11px;
+    padding: 3px 5px;
+    letter-spacing: 0.1px;
+    min-height: 22px;
+  }
+  .mark .tag i,
+  .mark:not(.feature) small {
+    display: none;
+  }
+  .mark small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .mark.beacon .pin {
+    width: 6px;
+    height: 6px;
+    left: -3px;
+    top: -3px;
+  }
+  .mark.beacon .pin::before {
+    inset: -5px;
+  }
+  .mark.beacon.priority .pin::after {
+    inset: -10px;
+  }
+  .experiment #caption {
+    max-width: 53%;
+  }
+  #modes {
+    top: 43px;
+  }
+  .tools {
+    gap: 1px;
+  }
+  #brand small {
+    font-size: 7px;
+  }
+}
+@media (max-width: 380px) {
+  #route b {
+    width: 1.4vw;
+  }
+  #brand span {
+    font-size: 14px;
+  }
+  #brand img {
+    width: 30px;
+  }
+  #route button {
+    font-size: 11px;
+  }
+  .intro h1,
+  .objectView .intro h1 {
+    font-size: 23px;
+  }
+  .intro h1.medium,
+  .objectView .intro h1.medium {
+    font-size: 18px;
+  }
+  .primary {
+    font-size: 11px;
+    padding: 0 9px;
+    gap: 1px;
+    height: 32px;
+  }
+  .tools .icon {
+    width: 31px;
+  }
+  .mark.feature .tag small {
+    font-size: 8px;
+  }
+  .links {
+    font-size: 11px;
+  }
+}
+@media (max-height: 730px) {
+  .trail {
+    font-size: 11px;
+  }
+  #quickFact {
+    display: none;
+  }
+  .intro h1 {
+    margin: 7px 0 9px;
+  }
+  .links {
+    margin-top: 11px;
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  .intro {
+    bottom: 11.25vh;
+  }
+  .trail {
+    top: 84px;
+  }
+  #caption,
+  .objectView #caption,
+  .tourView #caption {
+    font-size: 11px;
+  }
+  .objectView #caption {
+    -webkit-line-clamp: 2;
+  }
+  .mark .tag,
+  .mark.beacon .tag,
+  .mark.beacon.priority .tag,
+  .tourView .mark .tag {
+    font-size: 10px;
+  }
+  .intro h1 {
+    margin: 2px 0 4px;
+  }
+  .links {
+    margin-top: 5px;
+  }
+}
+@media (max-height: 585px) and (orientation: landscape) {
+  .trail {
+    top: 14%;
+    font-size: 10px;
+  }
+  #up {
+    padding: 3px 8px;
+  }
+  #up i {
+    height: 12px;
+    width: 12px;
+  }
+  #quickFact,
+  .objectView #english,
+  .objectView .eyebrow b {
+    display: none;
+  }
+  .intro h1,
+  .objectView .intro h1 {
+    font-size: 23px;
+    margin: 6px 0;
+  }
+  .intro h1.long,
+  .intro h1.medium,
+  .objectView .intro h1.long,
+  .objectView .intro h1.medium {
+    font-size: 19px;
+  }
+  #caption,
+  .objectView #caption,
+  .tourView #caption {
+    font-size: 11px;
+    line-height: 1.5;
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .primary {
+    height: 32px;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+  .links {
+    font-size: 10px;
+  }
+  .mark .tag,
+  .mark.beacon .tag,
+  .mark.beacon.priority .tag,
+  .tourView .mark .tag {
+    font-size: 11px;
+    padding: 1px 4px;
+    min-height: 19px;
+  }
+  .mark:not(.feature) small,
+  .mark .tag i {
+    display: none;
+  }
+  .links i {
+    display: none;
+  }
+  .mark small {
+    font-size: 9px;
+  }
+  #brand span {
+    display: none;
+  }
+}
+
+.links button {
+  white-space: nowrap;
+}
+#topics {
+  color: #b8e8ff;
+}
+@media (max-width: 980px) and (orientation: landscape) {
+  .links i {
+    display: none;
+  }
+}
+@media (max-width: 740px) and (min-width: 370px) {
+  #holes::after {
+    content: '黑洞';
+    font-size: 11px;
+  }
+}
+
+#crumb:empty,
+#compare:empty,
+.flying #compare {
+  display: none;
+}
+#compare {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#compare button {
+  white-space: nowrap;
+  padding: 2px 9px 2px 5px;
+  gap: 5px;
+  background: #030e1cb5;
+  border: var(--border);
+  border-radius: 20px;
+  color: #e1effc;
+}
+#compare button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#compare button canvas {
+  height: 27px;
+  width: 27px;
+}
+#compare button i {
+  height: 12px;
+  width: 12px;
+}
+#compare button span,
+#up span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1200px) {
+  #crumb {
+    display: none;
+  }
+}
+@media (max-width: 960px), (max-height: 580px) {
+  #compare button canvas {
+    width: 20px;
+    height: 20px;
+  }
+  #compare {
+    gap: 5px;
+  }
+  .trail {
+    gap: 8px;
+    max-width: calc(100% - 2 * var(--edge));
+  }
+}
+@media (max-width: 700px) {
+  #compare > span,
+  #compare button i {
+    display: none;
+  }
+  #compare button span {
+    max-width: 19vw;
+  }
+  #up span {
+    max-width: 25vw;
+  }
+  #compare button {
+    padding: 3px 6px 3px 3px;
+    gap: 2px;
+  }
+  .trail {
+    gap: 5px;
+  }
+}
+@media (max-width: 370px) {
+  #compare button canvas {
+    display: none;
+  }
+  #compare button {
+    padding: 5px 6px;
+  }
+}
+
+#reading {
+  pointer-events: auto;
+  gap: 7px;
+  min-height: 26px;
+}
+#reading .ruler {
+  margin-right: 4px;
+}
+#reading b,
+.openScale {
+  color: var(--accent);
+  font-weight: 500;
+}
+#reading:hover b,
+.openScale:hover {
+  color: white;
+}
+.openScale {
+  font-size: 14px;
+  padding: 14px 0;
+}
+#scales p {
+  margin: 5px 0 8px;
+  color: var(--pale);
+  line-height: 1.8;
+  font-size: 13px;
+}
+.scalePickers {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 13px 0;
+  font-size: 12px;
+  color: var(--pale);
+}
+.scalePickers select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 9px 5px;
+  border-radius: 6px;
+  color: white;
+  border: var(--border);
+  background: #0e2235;
+}
+.scaleCard {
+  background: linear-gradient(115deg, #14394d, #10203a);
+  padding: 14px 18px 17px;
+  border: var(--border);
+  border-radius: 12px;
+}
+#factor {
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 600;
+}
+#model {
+  margin: 9px 0 13px;
+  font-size: 14px;
+  line-height: 1.85;
+  min-height: 52px;
+}
+#model b {
+  color: #ffda9f;
+  white-space: nowrap;
+}
+#miniature {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 0;
+  cursor: pointer;
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--pale);
+}
+#scales h3 {
+  font-size: 16px;
+  margin: 20px 0 4px;
+}
+#scaleChart {
+  margin: 8px 0 16px;
+}
+#scaleChart button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr 13px;
+  text-align: left;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+  padding: 7px 0 4px;
+}
+#scaleChart button b {
+  font-weight: 500;
+}
+#scaleChart button span {
+  text-align: right;
+  color: var(--pale);
+}
+#scaleChart button i {
+  height: 13px;
+  width: 13px;
+}
+#scaleChart button::after,
+#scaleChart em {
+  content: '';
+  grid-area: 2 / 1 / 3 / 4;
+  height: 6px;
+  border-radius: 2px;
+}
+#scaleChart button::after {
+  background:
+    repeating-linear-gradient(90deg, #080f1f 0 2px, transparent 2px calc(100% / 24)), #aec6e917;
+}
+#scaleChart em {
+  background: #648fbe;
+}
+#scaleChart .selected {
+  color: var(--accent);
+}
+#scaleChart .selected em {
+  background: var(--accent);
 }

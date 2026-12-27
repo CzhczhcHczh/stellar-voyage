@@ -1,31 +1,6 @@
 'use strict';
 // 图鉴中的数据为真实天文量的近似值。动画参数另存，避免把压缩后的演示周期当成物理量。
 window.Atlas = (() => {
-  const stages = [
-    ['宇宙全景', 'Universe', '在无数星系之间，\n找到我们所在的银河系。', 'milky', '本星系群'],
-    [
-      '银河系',
-      'Milky Way',
-      '沿着明亮的旋臂，\n寻找一颗名叫太阳的恒星。',
-      'solar',
-      '银盘直径约 10 万光年',
-    ],
-    [
-      '太阳系',
-      'Solar System',
-      '八颗行星绕着太阳运行。\n第三条轨道上，是我们的家。',
-      'earth',
-      '日地平均距离约 1.5 亿千米',
-    ],
-    [
-      '地月系',
-      'Earth & Moon',
-      '月球明明在自转，为什么我们\n总能看见它的同一面？',
-      null,
-      '地月平均距离约 38.44 万千米',
-    ],
-  ].map(([title, en, caption, goal, scale]) => ({ title, en, caption, goal, scale }));
-
   const objects = {
     milky: [
       '银河系',
@@ -187,5 +162,5 @@ window.Atlas = (() => {
     ['uranus', 0.87, 16, 4.63, 180],
     ['neptune', 1, 15, 2.42, 235],
   ].map(([id, radius, size, phase, period]) => ({ id, radius, size, phase, period }));
-  return { stages, objects, orbits };
+  return { objects, orbits };
 })();

@@ -27,66 +27,218 @@
       }
       #stage {
         position: absolute;
-        left: -2000px;
+        left: -2400px;
+        top: 0;
         width: 1440px;
         height: 810px;
       }
       #sample {
         width: 150px;
         float: right;
+        margin-left: 10px;
+        border-radius: 12px;
       }
       li {
         margin-bottom: 6px;
       }
+      p {
+        font-size: 14px;
+        color: #a8bdd5;
+      }
+      @media (max-width: 580px) {
+        #sample {
+          width: 96px;
+        }
+      }
     </style>
     <base href="../" />
     <script src="js/data.js"></script>
+    <script src="js/deepsky-data.js"></script>
+    <script src="js/satellite-data.js"></script>
+    <script src="js/exoplanets.js"></script>
+    <script src="js/catalog.js"></script>
     <script src="js/planets.js"></script>
+    <script src="js/moons.js"></script>
+    <script src="js/compact.js"></script>
+    <script src="js/art.js"></script>
     <script src="js/scene.js"></script>
   </head>
   <body>
     <a href="index.html">← 返回星图</a>
     <h1>离线回归测试</h1>
-    <canvas id="sample" width="320" height="320"></canvas>
+    <canvas id="sample" width="320" height="320" aria-label="本次绘制的天体样本"></canvas>
     <canvas id="stage"></canvas>
     <h2 id="result" role="status">正在加载球面贴图…</h2>
     <ol id="log"></ol>
-    <p>刷新可重新测试。不同浏览器的采样和抗锯齿方式可能影响变化像素数。</p>
+    <p>
+      刷新可重新测试。此页只检查资料链接的格式与域名，不联网检查网页可用性。不同浏览器的抗锯齿方式可能影响像素统计。
+    </p>
     <script>
       'use strict';
       const result = document.getElementById('result');
-      function check(pass, text) {
-        if (!pass) throw Error(text);
+      const ctx = document.getElementById('sample').getContext('2d', { willReadFrequently: true });
+      const tau = 2 * Math.PI;
+      const tickUI = () => new Promise((resolve) => setTimeout(resolve, 0));
+      function assert(pass, text) {
+        if (!pass) throw new Error(text);
+      }
+      function report(text) {
         const li = document.createElement('li');
         li.textContent = text;
         document.getElementById('log').append(li);
       }
-      function testPixels() {
-        const ctx = document.getElementById('sample').getContext('2d', { willReadFrequently: true });
-        function read(id, angle) {
-          ctx.clearRect(0, 0, 320, 320);
-          Planets.draw(ctx, id, 160, 160, 128, angle);
-          return new Uint32Array(ctx.getImageData(0, 0, 320, 320).data.buffer);
-        }
-        const count = (a, b) => a.reduce((sum, pixel, i) => sum + Number(pixel !== b[i]), 0);
-        for (const id of ['earth', 'moon']) {
-          const start = read(id, 0);
-          const quarter = count(start, read(id, Math.PI / 2));
-          const full = count(start, read(id, Math.PI * 2));
-          check(
-            quarter > 10000 && full === 0,
-            Atlas.objects[id].name +
-              '转过 90° 后变化 ' +
-              quarter +
-              ' 像素，转满 360° 后变化 ' +
-              full +
-              ' 像素。'
+
+      function testCatalog() {
+        const { objects, groups, tours, children, nearby, routes, destination, label } = Catalog;
+        const ids = Object.keys(objects);
+        const topics = Object.keys(tours);
+        const nodes = new Set([...ids, ...topics]);
+        const grouped = Object.values(groups).flat();
+        const text = (v) => typeof v === 'string' && v.trim().length > 0;
+        assert(ids.length === 100 && topics.length === 6 && nodes.size === 106, '图鉴或专题数量异常');
+        assert(grouped.length === 100 && new Set(grouped).size === 100, '图鉴分类存在重复或缺失');
+        for (const id of ids) {
+          const item = objects[id];
+          if (children(id).length < 2) {
+            const links = nearby(id)
+              .filter((key) => key !== id && !children(id).includes(key))
+              .slice(0, 2);
+            assert(
+              new Set(links).size === 2 && links.every((key) => objects[key]),
+              id + ' 的对照观测目标有误'
+            );
+          }
+          assert(item.id === id && groups[item.cat]?.includes(id), id + ' 的编号或分类有误');
+          assert([item.name, item.en, item.type, item.bio].every(text), id + ' 缺少名称、类型或简介');
+          assert(
+            item.facts.length === 2 && item.facts.every((f) => f.length === 2 && f.every(text)),
+            id + ' 需要两条完整的资料'
+          );
+          const source = URL.canParse ? URL.canParse(item.source) : text(item.source);
+          assert(source, id + ' 来源地址格式有误');
+          const link = new URL(item.source);
+          assert(
+            link.protocol === 'https:' &&
+              !link.username &&
+              !link.password &&
+              /(^|\.)(nasa\.gov|esa\.int|eso\.org|esahubble\.org|chandra\.harvard\.edu)$/.test(
+                link.hostname
+              ),
+            id + ' 的来源域名不在天文机构清单中'
           );
         }
+        report(
+          '已核对 ' + Object.keys(groups).length + ' 类、100 条图鉴，含 200 项资料和 100 个来源地址。'
+        );
+        for (const key of Object.keys(routes)) assert(nodes.has(key), '未知分支 ' + key);
+        for (const id of topics) {
+          assert(tours[id].every(text) && children(id).length > 0, '空专题 ' + id);
+        }
+        // 从主入口广度优先遍历。使用与实际点击一致的跳转规则，包括地球转入地月系。
+        const reached = new Set(['cosmos']);
+        let branches = 0;
+        for (const id of reached) {
+          assert(text(label(id)), '未设置导航名称 ' + id);
+          for (const target of children(id)) {
+            const to = destination(id, target);
+            assert(nodes.has(target) && nodes.has(to) && id !== to, id + ' 的下级目标有误 ' + target);
+            reached.add(to);
+            branches++;
+          }
+          for (const to of nearby(id)) {
+            assert(nodes.has(to), '关联目标未定义 ' + to);
+            reached.add(to);
+          }
+        }
+        const missing = [...nodes].filter((id) => !reached.has(id));
+        assert(!missing.length, '无法抵达 ' + missing.join('、'));
+        assert(destination('solar', 'earth') === 'pair', '地球入口未进入地月系');
+        report(
+          '从宇宙全景沿 ' + branches + ' 条下级路线和各关联入口，可抵达 100 条图鉴与 6 个专题。'
+        );
       }
+
+      function sample(render, id, angle, radius) {
+        ctx.clearRect(0, 0, 320, 320);
+        render.draw(ctx, id, 160, 160, radius, angle);
+        return new Uint32Array(ctx.getImageData(0, 0, 320, 320).data.buffer);
+      }
+      function difference(a, b) {
+        let count = 0;
+        for (let i = 0; i < a.length; i++) count += Number(a[i] !== b[i]);
+        return count;
+      }
+      async function testPixels() {
+        const main = [
+          'earth',
+          'moon',
+          'sun',
+          'mercury',
+          'venus',
+          'mars',
+          'jupiter',
+          'saturn',
+          'uranus',
+          'neptune',
+        ];
+        const extra = [...Object.keys(SatelliteData), ...Object.keys(Exoplanets), 'proximal'];
+        assert(extra.length === 27 && new Set(extra).size === 27, '扩展天体数量有误');
+        for (const id of [...main, ...extra]) {
+          const name = Catalog.label(id);
+          result.textContent = '正在比对自转画面 · ' + name;
+          const render = main.includes(id) ? Planets : Satellites;
+          const large = id === 'earth' || id === 'moon';
+          const read = (a) => sample(render, id, a, large ? 128 : 60);
+          const start = read(0);
+          const quarter = difference(start, read(tau / 4));
+          const full = difference(start, read(tau));
+          // 天王星的云带接近轴对称，转动后可辨变化的像素远少于地球。
+          const visible = start.reduce((n, pixel) => n + Number(pixel !== 0), 0);
+          assert(
+            visible > 2500 && quarter > (large ? 10000 : 100),
+            name + ' 转过 90° 后画面变化不足'
+          );
+          assert(full === 0, name + ' 自转一周后有 ' + full + ' 个像素未复原');
+          if (large) report(name + '转过 90° 后变化 ' + quarter + ' 像素，转满 360° 后变化 0 像素。');
+          await tickUI();
+        }
+        report('太阳、八大行星、月球与 27 个扩展天体均通过四分之一圈变化和整圈复原测试。');
+      }
+
+      async function testDisks() {
+        result.textContent = '正在检查黑洞阴影和吸积盘…';
+        const ids = ['m87bh', 'cygx1', 'imblack', 'm31bh', 'quasar', 'sgr'];
+        for (const id of ids) {
+          const a = sample(Compact, id, 0, 128);
+          const b = sample(Compact, id, 1.25, 128);
+          const pixels = new Uint8ClampedArray(a.buffer);
+          const center = (160 * 320 + 160) * 4;
+          const intensity = (i) =>
+            ((0.213 * pixels[i] + 0.715 * pixels[i + 1] + 0.072 * pixels[i + 2]) * pixels[i + 3]) /
+            255;
+          const dark = intensity(center);
+          let bright = 0;
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (intensity(i) > 90) bright++;
+          }
+          const changed = difference(a, b);
+          assert(pixels[center + 3] >= 245 && dark < 30, '黑洞中心阴影异常 ' + id);
+          assert(bright > 80 && changed > 80, '吸积盘亮区或动态变化不足 ' + id);
+          if (id === 'sgr')
+            report(
+              '人马座 A* 中心亮度 ' +
+                dark.toFixed(1) +
+                ' / 255，亮度超过 90 的像素有 ' +
+                bright +
+                ' 个。6 组吸积盘均有暗心、亮区和时间变化。'
+            );
+          await tickUI();
+        }
+      }
+
       function testMotion() {
         const state = {
-          level: 3,
+          id: 'pair',
           locked: true,
           time: 0,
           experiment: true,
@@ -96,17 +248,19 @@
         const scene = createScene(document.getElementById('stage'), state);
         const original = window.Planets;
         const angles = {};
-        // 在实际场景调用绘制接口时取样，同一轨道分别用两种自转状态运行。
+        // 记录场景实际送入绘图函数的角度，不改动程序中的轨道公式。
         window.Planets = {
           ...original,
-          draw(ctx, id, x, y, r, angle) {
+          draw(ctx, id, x, y, r, angle, options) {
             angles[id] = angle;
+            original.draw(ctx, id, x, y, r, angle, options);
           },
         };
         try {
           const track = [];
           let initial,
-            sampleCount = 0;
+            sampleCount = 0,
+            angleError = 0;
           const close = (a, b) => Math.abs(a - b) < 1e-6;
           for (const locked of [true, false]) {
             state.locked = locked;
@@ -115,14 +269,16 @@
               const points = scene.tick(null, 0);
               const m = points.find((p) => p.id === 'moon'),
                 earth = points.find((p) => p.id === 'earth');
-              if (locked) track.push(m);
+              assert(earth && m, '地月系未同时绘出地球与月球');
+              if (locked) track.push({ x: m.x, y: m.y });
               if (t === 0 && locked) initial = angles.moon;
               const sample = track[t / 8];
-              if (
-                !close(angles.earth, (t / 9) * 2 * Math.PI) ||
-                !close(angles.moon - initial, locked ? (t / 32) * 2 * Math.PI : 0)
-              )
-                throw Error('自转角度异常，模拟秒数 ' + t);
+              angleError = Math.max(
+                angleError,
+                Math.abs(angles.earth - (t / 9) * tau),
+                Math.abs(angles.moon - initial - (locked ? (t / 32) * tau : 0))
+              );
+              assert(angleError < 1e-6, '自转角度异常，模拟秒数 ' + t);
               if (
                 !close(sample.x, m.x) ||
                 !close(sample.y, m.y) ||
@@ -133,35 +289,76 @@
               sampleCount++;
             }
           }
-          check(
+          assert(
             close(track[0].x, track[4].x) &&
               close(track[0].y, track[4].y) &&
               Math.hypot(track[0].x - track[2].x, track[0].y - track[2].y) > 200,
-            '月球在 32 个模拟秒后回到起点，半周时位于轨道另一侧。'
+            '月球轨道未闭合或半周距离过小'
           );
-          check(
-            sampleCount === 10,
-            '每隔 8 秒取样，两种模式的轨迹相同。同步模式自转 360°，停止自转模式保持角度不变。'
+          assert(sampleCount === 10, '角度取样次数异常');
+          report('月球在 32 个模拟秒后回到起点，半周时位于轨道另一侧。两种模式均可命中地球和月球。');
+          report(
+            '每隔 8 秒采样，两种模式轨迹相同。同步时自转 360°，停止时角度不变。10 组地月样本的最大角度误差为 ' +
+              (angleError === 0 ? '0' : angleError.toExponential(2)) +
+              ' 弧度。'
           );
-          for (const [level, id] of ['milky', 'solar', 'earth'].entries()) {
-            state.level = level;
+          state.experiment = false;
+          state.locked = true;
+          state.time = 0;
+          let total = 0;
+          for (const [id, children] of Object.entries(Catalog.routes)) {
+            state.id = id;
+            scene.reset();
+            const hits = scene.tick(null, 0);
+            for (const child of children) {
+              const p = hits.find((o) => o.id === child);
+              assert(p && scene.hit(p.x, p.y) === child, id + ' 场景的下级目标无法命中 ' + child);
+              total++;
+            }
+          }
+          report(
+            '逐一绘制 ' +
+              Object.keys(Catalog.routes).length +
+              ' 个有下级入口的场景，' +
+              total +
+              ' 个下级入口均能通过画布坐标命中。'
+          );
+          const targets = [
+            ['cosmos', 'laniakea'],
+            ['laniakea', 'local'],
+            ['local', 'milky'],
+            ['milky', 'solar'],
+            ['solar', 'earth'],
+            ['jupiter', 'jupiter'],
+            ['trappist', 'trappist'],
+            ['holes', 'sgr'],
+          ];
+          for (const [from, id] of targets) {
+            state.id = from;
             state.time = 0;
             scene.reset();
             scene.pan(56, -18);
             scene.zoom(1.14);
             const p = scene.tick(null, 0).find((o) => o.id === id);
-            check(
-              scene.hit(p.x, p.y) === id,
-              '平移并缩放到 114% 后，可命中' + Atlas.objects[id].name + '。'
+            assert(
+              close(scene.camera.z, 1.14) && scene.camera.x > 0 && scene.camera.y < 0,
+              from + ' 的相机未完成平移缩放'
             );
+            assert(p && scene.hit(p.x, p.y) === id, from + ' 平移缩放后未命中 ' + id);
           }
+          report(
+            '平移后缩放至 114%，主线、行星系统和黑洞专题中的 ' + targets.length + ' 个目标均能命中。'
+          );
         } finally {
           window.Planets = original;
         }
       }
       async function run() {
+        testCatalog();
         if (!(await Planets.ready)) throw Error('无法解码贴图，请检查完整项目目录。');
-        testPixels();
+        await testPixels();
+        await testDisks();
+        result.textContent = '正在检查轨道与点击位置…';
         testMotion();
         result.textContent = '全部通过';
         result.dataset.status = 'ok';

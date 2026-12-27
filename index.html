@@ -9,7 +9,14 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="preload" as="image" href="assets/space/milky-way.png" />
     <script defer src="js/data.js"></script>
+    <script defer src="js/deepsky-data.js"></script>
+    <script defer src="js/satellite-data.js"></script>
+    <script defer src="js/exoplanets.js"></script>
+    <script defer src="js/catalog.js"></script>
     <script defer src="js/planets.js"></script>
+    <script defer src="js/moons.js"></script>
+    <script defer src="js/compact.js"></script>
+    <script defer src="js/art.js"></script>
     <script defer src="js/scene.js"></script>
     <script defer src="js/app.js"></script>
   </head>
@@ -30,6 +37,9 @@
         </button>
         <nav id="route" aria-label="漫游路径"></nav>
         <div class="tools">
+          <button class="tool" id="holes" title="黑洞巡礼">
+            <i data-icon="hole"></i><span>黑洞巡礼</span>
+          </button>
           <button class="tool" id="atlas" aria-label="天体图鉴">
             <i data-icon="book"></i><span>天体图鉴</span>
           </button>
@@ -40,12 +50,18 @@
           <button class="icon" id="full" title="进入全屏"><i data-icon="expand"></i></button>
         </div>
       </header>
+      <div class="trail">
+        <button id="up" title="返回上一站（Esc）"><i data-icon="left"></i><span>上一站</span></button
+        ><span id="crumb"></span>
+        <div id="compare" aria-label="对照观测"></div>
+      </div>
       <section class="intro" aria-live="polite">
         <div class="eyebrow">
           <span id="number">01</span><b></b><span id="english">UNIVERSE</span>
         </div>
         <h1 id="title">宇宙全景</h1>
         <p id="caption"></p>
+        <div id="quickFact"></div>
         <button class="primary" id="next"><span>进入银河系</span><i data-icon="arrow"></i></button>
         <button class="primary" hidden id="experiment" aria-pressed="false">
           <i data-icon="lab"></i><span>潮汐锁定实验</span>
@@ -54,11 +70,15 @@
           <button id="syncSpin" aria-pressed="true">同步自转</button>
           <button id="stopSpin" aria-pressed="false">停止自转</button>
         </div>
+        <div class="links">
+          <button id="targets"><i data-icon="map"></i><span>探索路线</span></button>
+          <button id="topics">探索专题</button>
+          <button id="info"><i data-icon="info"></i><span>天体资料</span></button>
+        </div>
       </section>
-      <div class="reading" id="reading">
-        <div class="ruler"></div>
-        <span></span>
-      </div>
+      <button class="reading" id="reading" title="打开宇宙尺度对比">
+        <i class="ruler"></i><span></span><b>尺度对比 ↗</b>
+      </button>
       <footer>
         <div class="dock playback" aria-label="演示速度">
           <button class="icon" id="play" title="暂停运动（空格）"><i data-icon="pause"></i></button>
@@ -91,7 +111,52 @@
         <button type="button" class="icon" id="close" title="关闭"><i data-icon="close"></i></button>
       </div>
       <div id="pages" class="scroll">
+        <section id="destinations" hidden>
+          <div id="choices"></div>
+          <button class="openScale">宇宙有多大？打开尺度对比 ↗</button>
+        </section>
+        <section id="scales" hidden>
+          <p>选两段长度，试着把较小的一段缩到指尖大小。</p>
+          <div class="scalePickers">
+            <select id="shortSpan" aria-label="较小的尺度"></select
+            ><span>与</span
+            ><select id="longSpan" aria-label="较大的尺度"></select>
+          </div>
+          <div class="scaleCard">
+            <div id="factor"></div>
+            <div id="model" aria-live="polite"></div>
+            <input
+              type="range"
+              id="miniature"
+              min="0"
+              max="300"
+              value="0"
+              aria-label="缩小后的参照长度"
+            />
+            <div class="ticks">
+              <span>1 毫米</span><span>1 厘米</span><span>10 厘米</span><span>1 米</span>
+            </div>
+          </div>
+          <h3>从地球到宇宙</h3>
+          <p>条带按对数刻度绘制，每小格代表十倍。点选任意一行，飞往对应场景。</p>
+          <div id="scaleChart"></div>
+          <p>
+            以上是天文尺度的近似值。光年是长度单位，1 光年约合 9.46
+            万亿千米。星图各站独立缩放，屏幕上的距离经过压缩。
+          </p>
+        </section>
         <section id="library" hidden>
+          <input
+            type="search"
+            id="query"
+            placeholder="搜索天体、编号或类型…"
+            aria-label="搜索天体"
+            autocomplete="off"
+          />
+          <div class="indexBar">
+            <select id="category" aria-label="天体类别"></select
+            ><span id="matches"></span>
+          </div>
           <div id="filters">
             <button data-filter="all" aria-pressed="true">全部</button>
             <button data-filter="star">已收藏</button>
@@ -110,6 +175,10 @@
           </div>
           <p id="bio"></p>
           <dl id="spec"></dl>
+          <div class="detailButtons">
+            <button id="visit">飞往这里<i data-icon="arrow"></i></button>
+            <a id="source" href="#" target="_blank" rel="noopener noreferrer">查阅资料来源 ↗</a>
+          </div>
           <form id="notes">
             <label for="note">观测笔记 <span id="limit"></span></label>
             <textarea
@@ -124,9 +193,10 @@
           </form>
         </section>
         <section id="guide" hidden>
-          <h3>从星系到月面</h3>
+          <h3>从宇宙网到月面</h3>
+          <button class="openScale">宇宙有多大？打开尺度对比 ↗</button>
           <p>
-            点击带有青色指引的目标，依次进入银河系、太阳系和地月系。点击其他天体可阅读介绍。顶部路径可以随时跳转。
+            所有带名称的目标都能进入。点击「本站目标」查看分支。「对照观测」可以飞往相关天体，「探索专题」可以跨区域比较同类目标，使用左上角返回上一站。要找特定天体，可以在图鉴中搜索名称、编号或类型，再点击「飞往这里」。
           </p>
           <dl>
             <div>
@@ -147,7 +217,7 @@
             </div>
             <div>
               <dt>切换尺度</dt>
-              <dd>← / → 或数字 1 至 4</dd>
+              <dd>← / → 或数字 1 至 5</dd>
             </div>
             <div>
               <dt>返回上一级</dt>
@@ -158,10 +228,16 @@
           <p>
             进入地月系，开启潮汐锁定实验。青色箭头代表月球正面的方向。试着停掉月球自转，再切回同步自转，对比箭头和地球的相对位置。
           </p>
+          <h3>如何读图</h3>
+          <p>
+            「黑洞巡礼」等专题把不同地点的目标并排呈现，方便对比。宇宙网远景中的标签是导航入口，位置不代表真实天球坐标。资料来源链接需要联网，漫游和图鉴均可离线使用。
+          </p>
           <h3>关于这张星图</h3>
           <p>
             星系画面为艺术想象。天体大小、距离、轨道与时间经过压缩，倍速只改变演示节奏。图鉴数据参考
-            NASA Science，球面贴图来自 Solar System Scope，采用 CC BY 4.0 许可。
+            NASA、ESA、ESO
+            等机构的公开资料。黑洞使用近似光路示意，原初黑洞尚无确凿观测证据。主要行星球面贴图来自
+            Solar System Scope，采用 CC BY 4.0 许可。
           </p>
           <p>
             收藏和笔记保存在当前浏览器中。清除站点数据、切换浏览器或移动离线文件可能导致记录无法读取。
