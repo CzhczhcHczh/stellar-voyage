@@ -1,8 +1,10 @@
 # 星海漫游 · Stellar Voyage
 
+**[▶ 在线播放演示视频（2 分 48 秒）](https://czhczhchczh.github.io/stellar-voyage/)**　·　[下载 1080p 原片](https://github.com/CzhczhcHczh/stellar-voyage/releases/download/demo-v1/stellar-voyage-1080p.mp4)
+
 先把银河系缩成一粒光点，再试着找回地球。沿途可以改道飞向一颗黑洞，钻进超新星遗迹，或在一颗红矮星旁数出七个世界。
 
-![宇宙全景中的丝状结构、星系团与类星体入口](assets/preview.png)
+[![点击播放《星海漫游》演示视频，画面为宇宙全景](assets/preview.png)](https://czhczhchczh.github.io/stellar-voyage/)
 
 ## 环境、安装与运行
 
