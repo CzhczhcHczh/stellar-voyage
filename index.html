@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星海漫游 · 项目演示</title>
+<meta name="theme-color" content="#030916">
+<meta name="description" content="从宇宙网出发，找到回家的路。星海漫游交互式宇宙星图的 2 分 48 秒完整演示。">
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#edf5ff;background:#030916}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 55% 25%,#0f2440,transparent 65%)}
+main{width:min(94%,1400px,calc((100vh - 156px) * 16 / 9));padding:18px 0}
+header,footer,header div,footer div{display:flex;gap:18px;align-items:center}
+header,footer{justify-content:space-between}
+header{margin-bottom:17px}
+header img{width:44px}
+header div{gap:11px}
+h1{margin:0;font-size:22px;letter-spacing:.12em;font-weight:600}
+h1 small{font-size:9px;letter-spacing:.22em;color:#b5c9dd;display:block}
+header span{font-size:15px;color:#b6cada;letter-spacing:.06em}
+a,button{color:#abedf0;text-decoration:none}
+button{background:#092335;border:1px solid #7ee5ea55;cursor:pointer;padding:5px 12px;font:inherit;border-radius:22px}
+a:hover,button:hover{text-decoration:underline;color:white}
+video{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#000;border-radius:10px;box-shadow:0 0 0 1px #91bded35,0 10px 48px #0004}
+footer{font-size:14px;color:#abbfd6;margin-top:17px;min-height:36px;flex-wrap:wrap;gap:9px}
+@media(max-width:680px){main{width:100%;padding:0}header,footer{padding:0 14px}header img{width:32px}h1{font-size:17px}h1 small{font-size:7px}footer,header span{font-size:12px}footer div{gap:13px}video{border-radius:0}}
+@media(orientation:landscape) and (max-height:540px){main{width:100%;padding:0}header,footer{display:none}video{width:100%;height:100dvh;border-radius:0}}
+</style>
+</head>
+<body>
+<main>
+<header><div><img src="mark.svg" alt=""><h1>星海漫游<small>STELLAR VOYAGE</small></h1></div><span>项目演示　·　02:48</span></header>
+<video id="film" controls playsinline preload="auto" poster="poster.jpg" aria-label="星海漫游项目演示，中文字幕和配乐" src="stellar-voyage.mp4"></video>
+<footer>
+<div><span>1080p　·　中文字幕</span><button hidden id="sound">开启声音</button></div>
+<div><a href="stellar-voyage.mp4" download>下载视频</a><a href="https://github.com/CzhczhcHczh/stellar-voyage">项目源码 ↗</a></div>
+</footer>
+</main>
+<script>
+const video=document.getElementById('film'),button=document.getElementById('sound');
+function showSound(){button.hidden=!video.muted}
+video.addEventListener('volumechange',showSound);
+button.onclick=()=>{video.muted=false;video.play().catch(()=>{});};
+video.play().catch(error=>{
+  if(error.name!=='NotAllowedError')return;
+  video.muted=true;showSound();
+  video.play().catch(()=>{});
+});
+</script>
+</body>
+</html>
